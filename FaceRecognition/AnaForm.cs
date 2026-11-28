@@ -11,8 +11,11 @@ namespace FaceRecognition
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YMH219-FaceRecognition");
 
         private YuzAlgilayici? _algilayici;
-        private readonly YuzTanima _tanima = new(Path.Combine(UygulamaVeriKlasoru, "VeriSeti"));
+        private readonly YuzTanima _tanima;
         private readonly Kamera _kamera = new();
+
+        /// <summary>Görüntüde yüzleri gizlemek için kullanılan piksel blok sayısı (küçük = daha bulanık).</summary>
+        private const int BulaniklikBlokSayisi = 8;
 
         /// <summary>Örnek eklemek için son işlenen kare (kamera veya dosya) ve içindeki yüzler.</summary>
         private Mat? _sonKare;
@@ -25,6 +28,18 @@ namespace FaceRecognition
         public AnaForm()
         {
             InitializeComponent();
+
+            // İsteğe bağlı: --veri <klasör> ile farklı bir örnek klasörü kullanılabilir (deneme/gösterim için)
+            string veriKlasoru = ArgumanDegeri("--veri") ?? Path.Combine(UygulamaVeriKlasoru, "VeriSeti");
+            _tanima = new YuzTanima(veriKlasoru);
+        }
+
+        /// <summary>Komut satırında "--ad deger" biçimindeki argümanın değerini döndürür.</summary>
+        private static string? ArgumanDegeri(string ad)
+        {
+            var arg = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(arg, ad);
+            return i >= 0 && i + 1 < arg.Length ? arg[i + 1] : null;
         }
 
         private void AnaForm_Load(object? sender, EventArgs e)
@@ -52,6 +67,11 @@ namespace FaceRecognition
             // Daha önce en az iki kişi için örnek eklendiyse model açılışta eğitilir.
             if (_tanima.OrnekSayilari().Count(x => x.Value > 0) >= 2)
                 ModeliEgit(sessiz: true);
+
+            // İsteğe bağlı: --dosya <resim> ile açılışta bir görüntü açılır
+            string? dosya = ArgumanDegeri("--dosya");
+            if (dosya != null && _algilayici != null)
+                DosyaAc(dosya);
         }
 
         private void AnaForm_FormClosing(object? sender, FormClosingEventArgs e)
@@ -171,7 +191,20 @@ namespace FaceRecognition
             if (kaydetCheckBox.Checked && yuzler.Length > 0)
                 AlgilananYuzleriKaydet(kare, yuzler);
 
-            var bitmap = kare.ToBitmap();
+            // Gizlilik modu: tanıma orijinal görüntüyle yapıldı, ekranda ise yüzler bulanık gösterilir.
+            Bitmap bitmap;
+            if (bulanikCheckBox.Checked && yuzler.Length > 0)
+            {
+                using var gosterim = kare.Clone();
+                foreach (var r in yuzler)
+                    YuzuBulaniklastir(gosterim, r);
+                bitmap = gosterim.ToBitmap();
+            }
+            else
+            {
+                bitmap = kare.ToBitmap();
+            }
+
             using (var g = Graphics.FromImage(bitmap))
             {
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -205,6 +238,27 @@ namespace FaceRecognition
             int enBuyuk = Array.FindIndex(yuzler, r => r.Width * r.Height == yuzler.Select(x => x.Width * x.Height).DefaultIfEmpty(0).Max());
             var ozet = new KareOzeti(yuzler.Length, enBuyuk >= 0 ? sonuclar[enBuyuk] : null);
             return (bitmap, ozet);
+        }
+
+        /// <summary>
+        /// Yüz bölgesini tanınamayacak hâle getirir: önce birkaç piksellik bloklara küçültüp büyütür
+        /// (pikselleştirme), sonra kenarları yumuşatmak için Gauss bulanıklığı uygular.
+        /// </summary>
+        private static void YuzuBulaniklastir(Mat goruntu, Rect yuz)
+        {
+            // Saç ve çene de gizlensin diye bölge biraz genişletilir
+            int pay = yuz.Width / 6;
+            var bolge = new Rect(yuz.X - pay, yuz.Y - pay, yuz.Width + 2 * pay, yuz.Height + 2 * pay)
+                .Intersect(new Rect(0, 0, goruntu.Width, goruntu.Height));
+            if (bolge.Width < 2 || bolge.Height < 2)
+                return;
+
+            using var kesit = new Mat(goruntu, bolge);
+            using var kucuk = new Mat();
+            Cv2.Resize(kesit, kucuk, new OpenCvSharp.Size(BulaniklikBlokSayisi, BulaniklikBlokSayisi), 0, 0, InterpolationFlags.Area);
+            Cv2.Resize(kucuk, kesit, kesit.Size(), 0, 0, InterpolationFlags.Nearest);
+            int cekirdek = Math.Max(3, (bolge.Width / BulaniklikBlokSayisi) | 1); // tek sayı olmalı
+            Cv2.GaussianBlur(kesit, kesit, new OpenCvSharp.Size(cekirdek, cekirdek), 0);
         }
 
         private void GoruntuyuGoster(Bitmap bitmap, KareOzeti ozet)
@@ -297,6 +351,69 @@ namespace FaceRecognition
             {
                 MessageBox.Show(ex.Message, "Örnek Eklenemedi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>Bir klasördeki tüm resimlerden en büyük yüzü bulup yazılan etiketle örnek olarak ekler.</summary>
+        private void KlasordenEkleButton_Click(object? sender, EventArgs e)
+        {
+            string etiket = etiketTextBox.Text.Trim();
+            if (etiket.Length == 0)
+            {
+                MessageBox.Show("Önce bir etiket (kişi adı) yazın.", "Etiket Gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                etiketTextBox.Focus();
+                return;
+            }
+
+            using var dialog = new FolderBrowserDialog
+            {
+                Description = $"\"{etiket}\" etiketine ait resimlerin bulunduğu klasörü seçin",
+                UseDescriptionForTitle = true
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            var (eklenen, atlanan) = KlasordenOrnekEkle(dialog.SelectedPath, etiket);
+            EtiketleriYenile();
+            MessageBox.Show($"\"{etiket}\" için {eklenen} örnek eklendi.\n" +
+                            (atlanan > 0 ? $"{atlanan} resimde yüz bulunamadı veya resim okunamadı." : ""),
+                "Klasörden Örnek Ekleme", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            DurumYaz($"\"{etiket}\": {eklenen} örnek eklendi, {atlanan} atlandı.");
+        }
+
+        private (int Eklenen, int Atlanan) KlasordenOrnekEkle(string klasor, string etiket)
+        {
+            string[] uzantilar = { ".jpg", ".jpeg", ".png", ".bmp" };
+            int eklenen = 0, atlanan = 0;
+
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                foreach (var dosya in Directory.EnumerateFiles(klasor)
+                             .Where(f => uzantilar.Contains(Path.GetExtension(f).ToLowerInvariant())))
+                {
+                    using var resim = Cv2.ImRead(dosya, ImreadModes.Color);
+                    var yuzler = resim.Empty() ? Array.Empty<Rect>() : _algilayici!.Algila(resim);
+                    if (yuzler.Length == 0)
+                    {
+                        atlanan++;
+                        continue;
+                    }
+
+                    var enBuyuk = yuzler.OrderByDescending(r => r.Width * r.Height).First();
+                    using var hazir = YuzAlgilayici.YuzuHazirla(resim, enBuyuk);
+                    _tanima.OrnekEkle(etiket, hazir);
+                    eklenen++;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or YuzUygulamaException)
+            {
+                MessageBox.Show(ex.Message, "Klasör Okunamadı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+            return (eklenen, atlanan);
         }
 
         private void EgitButton_Click(object? sender, EventArgs e) => ModeliEgit(sessiz: false);

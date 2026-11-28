@@ -23,6 +23,7 @@ namespace FaceRecognition
             goruntuSecButton = new Button();
             tanimaCheckBox = new CheckBox();
             kaydetCheckBox = new CheckBox();
+            bulanikCheckBox = new CheckBox();
             resimKutusu = new PictureBox();
             sagPanel = new FlowLayoutPanel();
             sonucGrubu = new GroupBox();
@@ -34,6 +35,7 @@ namespace FaceRecognition
             etiketLabel = new Label();
             etiketTextBox = new TextBox();
             ornekEkleButton = new Button();
+            klasordenEkleButton = new Button();
             etiketlerLabel = new Label();
             etiketlerListBox = new ListBox();
             egitButton = new Button();
@@ -57,6 +59,7 @@ namespace FaceRecognition
             ustPanel.Controls.Add(goruntuSecButton);
             ustPanel.Controls.Add(tanimaCheckBox);
             ustPanel.Controls.Add(kaydetCheckBox);
+            ustPanel.Controls.Add(bulanikCheckBox);
             ustPanel.Dock = DockStyle.Top;
             ustPanel.Name = "ustPanel";
             ustPanel.Padding = new Padding(6);
@@ -99,6 +102,15 @@ namespace FaceRecognition
             kaydetCheckBox.Margin = new Padding(12, 12, 3, 3);
             kaydetCheckBox.Name = "kaydetCheckBox";
             kaydetCheckBox.Text = "Algılanan yüzleri klasöre kaydet";
+            // 
+            // bulanikCheckBox
+            // 
+            bulanikCheckBox.AutoSize = true;
+            bulanikCheckBox.Checked = true;
+            bulanikCheckBox.CheckState = CheckState.Checked;
+            bulanikCheckBox.Margin = new Padding(12, 12, 3, 3);
+            bulanikCheckBox.Name = "bulanikCheckBox";
+            bulanikCheckBox.Text = "Gizlilik: yüzleri bulanıklaştır";
             //
             // resimKutusu
             //
@@ -163,12 +175,13 @@ namespace FaceRecognition
             egitimGrubu.Controls.Add(etiketLabel);
             egitimGrubu.Controls.Add(etiketTextBox);
             egitimGrubu.Controls.Add(ornekEkleButton);
+            egitimGrubu.Controls.Add(klasordenEkleButton);
             egitimGrubu.Controls.Add(etiketlerLabel);
             egitimGrubu.Controls.Add(etiketlerListBox);
             egitimGrubu.Controls.Add(egitButton);
             egitimGrubu.Controls.Add(klasorAcButton);
             egitimGrubu.Name = "egitimGrubu";
-            egitimGrubu.Size = new Size(286, 300);
+            egitimGrubu.Size = new Size(286, 304);
             egitimGrubu.Text = "Örnek veri ve eğitim";
             //
             // etiketLabel
@@ -192,18 +205,26 @@ namespace FaceRecognition
             ornekEkleButton.Size = new Size(266, 30);
             ornekEkleButton.Text = "➕ Görüntüdeki Yüzü Örnek Olarak Ekle";
             ornekEkleButton.Click += OrnekEkleButton_Click;
+            // 
+            // klasordenEkleButton
+            // 
+            klasordenEkleButton.Location = new Point(10, 106);
+            klasordenEkleButton.Name = "klasordenEkleButton";
+            klasordenEkleButton.Size = new Size(266, 30);
+            klasordenEkleButton.Text = "📁 Klasördeki Resimlerden Örnek Ekle...";
+            klasordenEkleButton.Click += KlasordenEkleButton_Click;
             //
             // etiketlerLabel
             //
             etiketlerLabel.AutoSize = true;
-            etiketlerLabel.Location = new Point(10, 110);
+            etiketlerLabel.Location = new Point(10, 144);
             etiketlerLabel.Name = "etiketlerLabel";
             etiketlerLabel.Text = "Etiketler (örnek sayısı):";
             //
             // etiketlerListBox
             //
             etiketlerListBox.IntegralHeight = false;
-            etiketlerListBox.Location = new Point(10, 130);
+            etiketlerListBox.Location = new Point(10, 164);
             etiketlerListBox.Name = "etiketlerListBox";
             etiketlerListBox.Size = new Size(266, 90);
             etiketlerListBox.SelectedIndexChanged += EtiketlerListBox_SelectedIndexChanged;
@@ -211,7 +232,7 @@ namespace FaceRecognition
             // egitButton
             //
             egitButton.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            egitButton.Location = new Point(10, 226);
+            egitButton.Location = new Point(10, 260);
             egitButton.Name = "egitButton";
             egitButton.Size = new Size(130, 32);
             egitButton.Text = "Modeli Eğit";
@@ -219,7 +240,7 @@ namespace FaceRecognition
             //
             // klasorAcButton
             //
-            klasorAcButton.Location = new Point(146, 226);
+            klasorAcButton.Location = new Point(146, 260);
             klasorAcButton.Name = "klasorAcButton";
             klasorAcButton.Size = new Size(130, 32);
             klasorAcButton.Text = "Veri Klasörünü Aç";
@@ -282,6 +303,7 @@ namespace FaceRecognition
         private Button goruntuSecButton;
         private CheckBox tanimaCheckBox;
         private CheckBox kaydetCheckBox;
+        private CheckBox bulanikCheckBox;
         private PictureBox resimKutusu;
         private FlowLayoutPanel sagPanel;
         private GroupBox sonucGrubu;
@@ -293,6 +315,7 @@ namespace FaceRecognition
         private Label etiketLabel;
         private TextBox etiketTextBox;
         private Button ornekEkleButton;
+        private Button klasordenEkleButton;
         private Label etiketlerLabel;
         private ListBox etiketlerListBox;
         private Button egitButton;

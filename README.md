@@ -60,7 +60,7 @@ Kamera yalnızca kullanıcı **Kamera Başlat**'a bastığında açılır.
 - **Eğik yüz desteği:** düz bakan yüz bulunamazsa görüntü ±12° ve ±22° döndürülerek tekrar aranır
   (selfie'lerde başlar genelde eğik olduğu için)
 - **Gizlilik modu:** algılanan yüzler ekranda pikselleştirilip bulanıklaştırılır; tanıma arka planda
-  orijinal görüntüyle yapılır (varsayılan olarak açık)
+  orijinal görüntüyle yapılır (varsayılan olarak kapalı; ekran görüntüleri bu mod açıkken alındı)
 - **Klasörden toplu örnek ekleme:** bir klasördeki tüm resimlerden yüzleri bulup seçilen etiketle ekler
 - **Tahmin edilen etiket ve güven skoru** hem görüntü üzerinde hem sağ panelde gösterilir
   (LBPH mesafesi de yazılır; eşik üstündeki yüzler "Bilinmiyor" sayılır)

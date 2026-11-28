@@ -106,8 +106,6 @@ namespace FaceRecognition
             // bulanikCheckBox
             // 
             bulanikCheckBox.AutoSize = true;
-            bulanikCheckBox.Checked = true;
-            bulanikCheckBox.CheckState = CheckState.Checked;
             bulanikCheckBox.Margin = new Padding(12, 12, 3, 3);
             bulanikCheckBox.Name = "bulanikCheckBox";
             bulanikCheckBox.Text = "Gizlilik: yüzleri bulanıklaştır";

@@ -1,0 +1,1 @@
+﻿Bu klasöre tanima.png ve egitim.png adlarıyla iki ekran görüntüsü ekleyin, sonra bu dosyayı silin.

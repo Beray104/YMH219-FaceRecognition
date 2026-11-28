@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -7,5 +7,15 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="OpenCvSharp4.Extensions" Version="4.14.0.20261127" />
+    <PackageReference Include="OpenCvSharp4.Windows" Version="4.14.0.20261127" />
+  </ItemGroup>
+
+  <!-- OpenCV Haar Cascade yüz algılama modeli çıktı klasörüne kopyalanır -->
+  <ItemGroup>
+    <None Include="Modeller\*.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

@@ -82,8 +82,19 @@ Kamera yalnızca kullanıcı **Kamera Başlat**'a bastığında açılır.
 
 ## Ekran Görüntüleri
 
-> Ekran görüntüleri öğrencinin ve izin veren bir gönüllünün fotoğrafıyla alınmıştır.
-> **Gizlilik modu açık olduğu için yüzler bulanıktır**; fotoğrafın kendisi depoya eklenmemiştir.
+> 🔒 **Gizlilik notu — yüzler neden bulanık?**
+>
+> Ekran görüntüleri öğrencinin kendisi ve izin veren bir gönüllünün fotoğrafıyla alınmıştır.
+> Bu depo herkese açık (public) olduğu için, kişilerin yüzlerinin internette yayımlanmaması amacıyla
+> görüntüler uygulamanın **"Gizlilik: yüzleri bulanıklaştır"** modu açıkken alınmıştır.
+>
+> - Bulanıklaştırma yalnızca **ekrandaki gösterimi** etkiler; algılama ve tanıma arka planda orijinal
+>   görüntü üzerinde yapılır. Bu yüzden dikdörtgenler, etiketler ve güven skorları gerçek sonuçlardır.
+> - Orijinal fotoğraf ve eğitimde kullanılan yüz örnekleri depoya **eklenmemiştir**; yalnızca öğrencinin
+>   bilgisayarında durur.
+> - Bu yaklaşım, ödev föyündeki "Kapsam ve Güvenlik Sınırı" maddesiyle (gönüllü ve yerel örnekler,
+>   izinsiz görüntü paylaşmama) uyumludur.
+> - Uygulama canlı gösterimde bulanıklaştırma **kapalı** açılır; kutu işaretlenerek istenildiğinde açılabilir.
 
 **Tanıma: aynı karede iki yüz, etiket ve güven skoru (eğitim panelinde Kisi1 / Kisi2 örnekleri)**
 

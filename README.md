@@ -57,6 +57,11 @@ Kamera yalnızca kullanıcı **Kamera Başlat**'a bastığında açılır.
 
 - **Kamera Başlat / Durdur** ve **Görüntü Seç** (jpg, png, bmp)
 - Görüntü üzerinde **yüz bölgesi dikdörtgen** ile işaretlenir; **aynı karede birden fazla yüz** desteklenir
+- **Eğik yüz desteği:** düz bakan yüz bulunamazsa görüntü ±12° ve ±22° döndürülerek tekrar aranır
+  (selfie'lerde başlar genelde eğik olduğu için)
+- **Gizlilik modu:** algılanan yüzler ekranda pikselleştirilip bulanıklaştırılır; tanıma arka planda
+  orijinal görüntüyle yapılır (varsayılan olarak açık)
+- **Klasörden toplu örnek ekleme:** bir klasördeki tüm resimlerden yüzleri bulup seçilen etiketle ekler
 - **Tahmin edilen etiket ve güven skoru** hem görüntü üzerinde hem sağ panelde gösterilir
   (LBPH mesafesi de yazılır; eşik üstündeki yüzler "Bilinmiyor" sayılır)
 - **Basit eğitim / veri ekleme ekranı:** etiket yazıp görüntüdeki yüzü örnek olarak ekleme,
@@ -77,16 +82,20 @@ Kamera yalnızca kullanıcı **Kamera Başlat**'a bastığında açılır.
 
 ## Ekran Görüntüleri
 
-> **Not:** Ekran görüntüleri öğrenci tarafından, kendi yüzü / gönüllü örneklerle alınacaktır.
-> `screenshots/` klasörüne aşağıdaki adlarla eklenmelidir.
+> Ekran görüntüleri öğrencinin ve izin veren bir gönüllünün fotoğrafıyla alınmıştır.
+> **Gizlilik modu açık olduğu için yüzler bulanıktır**; fotoğrafın kendisi depoya eklenmemiştir.
 
-**Kameradan yüz algılama ve tanıma (etiket + güven skoru)**
+**Tanıma: aynı karede iki yüz, etiket ve güven skoru (eğitim panelinde Kisi1 / Kisi2 örnekleri)**
 
 ![Tanıma](screenshots/tanima.png)
 
-**Örnek ekleme ve eğitim paneli**
+**Model eğitilmeden önce: yalnızca yüz algılama (sarı dikdörtgenler)**
 
-![Eğitim](screenshots/egitim.png)
+![Algılama](screenshots/algilama.png)
+
+> Not: Gösterim için yalnızca bir fotoğraf vardı. Her yüzden ayna, parlaklık ve hafif döndürme ile
+> 18 örnek üretilip model bunlarla eğitildi; tahmin de aynı fotoğraf üzerinde yapıldığı için güven
+> %100 çıkmaktadır. Farklı fotoğraflarla / kamerayla güven skoru daha düşük olacaktır.
 
 ## Sınıf Tasarımı
 
